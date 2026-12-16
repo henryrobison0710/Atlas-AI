@@ -246,8 +246,13 @@ export default function Dashboard() {
       const savedSettings = JSON.parse(localStorage.getItem("atlasSettings") || "{}");
       const tasks = JSON.parse(localStorage.getItem("atlasTasks") || "[]");
       const assignments = JSON.parse(localStorage.getItem("atlasAssignments") || "[]");
-      const taskSummary = Array.isArray(tasks) ? tasks.slice(0, 8).map((item: { name?: string; dueDate?: string; priority?: string }) => ({
-        task: item.name || "Untitled task", due: item.dueDate || "No due date", priority: item.priority || "Normal"
+      const taskSummary = Array.isArray(tasks) ? tasks.filter((item: { completed?: boolean }) => !item.completed).slice(0, 12).map((item: { name?: string; dueDate?: string; dueTime?: string; priority?: string; category?: string; estimatedMinutes?: number }) => ({
+        task: item.name || "Untitled task",
+        due: item.dueDate || "No due date",
+        time: item.dueTime || "No set time",
+        priority: item.priority || "Normal",
+        category: item.category || "General",
+        estimatedMinutes: item.estimatedMinutes || 30
       })) : [];
       const assignmentSummary = Array.isArray(assignments) ? assignments.slice(0, 8).map((item: { title?: string; course?: string; dueDate?: string; status?: string }) => ({
         assignment: item.title || "Untitled assignment", course: item.course || "No course", due: item.dueDate || "No due date", status: item.status || "Unknown"
