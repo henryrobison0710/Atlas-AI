@@ -57,6 +57,13 @@ export async function POST(request: NextRequest) {
     const personality = ["balanced", "friendly", "professional", "concise"].includes(body.personality) ? body.personality : "balanced";
     const responseLength = ["concise", "balanced", "detailed"].includes(body.responseLength) ? body.responseLength : "balanced";
     const autonomy = ["approval", "guided", "manual"].includes(body.autonomy) ? body.autonomy : "approval";
+    const history = Array.isArray(body.history)
+      ? body.history.filter((item: { role?: string; content?: string }) =>
+          ["user", "assistant"].includes(item.role || "") &&
+          typeof item.content === "string" &&
+          item.content.length <= 12000
+        ).slice(-8)
+      : [];
 
     const systemPrompt = [
       "You are Atlas, a capable personal AI workspace assistant.",
@@ -74,6 +81,10 @@ export async function POST(request: NextRequest) {
         stream: false,
         messages: [
           { role: "system", content: systemPrompt },
+          ...history.map((item: { role: "user" | "assistant"; content: string }) => ({
+            role: item.role,
+            content: item.content,
+          })),
           { role: "user", content: prompt },
         ],
       }),
