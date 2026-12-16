@@ -363,6 +363,24 @@ export default function Dashboard() {
               className="mt-6 min-h-32 w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/10"
             />
 
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[
+                "Help me plan my day using my tasks and deadlines.",
+                "Review my upcoming assignments and help me prioritize.",
+                "Help me understand a difficult class topic.",
+                "Break my current project into manageable steps.",
+              ].map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => setCommand(suggestion)}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-300 transition hover:border-blue-400/30 hover:bg-blue-500/10 hover:text-blue-200"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+
             {agentError && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{agentError}</p>}
 
             {agentMessages.length > 0 && (
