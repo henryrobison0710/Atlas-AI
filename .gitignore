@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 /Git/
+
+# Atlas local document library (never commit private uploads)
+/.atlas-data/
