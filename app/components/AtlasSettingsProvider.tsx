@@ -6,6 +6,7 @@ export type AtlasSettings = {
   displayName: string;
   language: string;
   theme: "dark" | "light" | "system";
+  contrast: "auto" | "light-text" | "dark-text";
   accent: "blue" | "violet" | "cyan" | "emerald";
   glass: "subtle" | "balanced" | "strong";
   animations: boolean;
@@ -32,6 +33,7 @@ export const defaultAtlasSettings: AtlasSettings = {
   displayName: "",
   language: "en",
   theme: "dark",
+  contrast: "auto",
   accent: "blue",
   glass: "balanced",
   animations: true,
@@ -87,6 +89,7 @@ export function AtlasSettingsProvider({ children }: { children: React.ReactNode 
       : settings.theme;
 
     document.body.dataset.atlasTheme = resolvedTheme;
+    document.body.dataset.atlasContrast = settings.contrast;
     document.body.dataset.atlasAccent = settings.accent;
     document.body.dataset.atlasGlass = settings.glass;
     document.body.dataset.atlasFontScale = settings.fontScale;
@@ -101,7 +104,9 @@ export function AtlasSettingsProvider({ children }: { children: React.ReactNode 
     if (settings.theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: light)");
     const update = () => {
-      document.body.dataset.atlasTheme = media.matches ? "light" : "dark";
+      const resolvedTheme = media.matches ? "light" : "dark";
+      document.body.dataset.atlasTheme = resolvedTheme;
+      document.documentElement.style.colorScheme = resolvedTheme;
     };
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
