@@ -14,6 +14,13 @@ export type AtlasSettings = {
   reducedMotion: boolean;
   focusMode: boolean;
   fontScale: "small" | "medium" | "large";
+  fontFamily: string;
+  backgroundColor: string;
+  textColor: string;
+  accentColor: string;
+  backgroundImage: string;
+  backgroundOverlay: number;
+  panelOpacity: number;
   personality: "balanced" | "friendly" | "professional" | "concise";
   responseLength: "concise" | "balanced" | "detailed";
   autonomy: "approval" | "guided" | "manual";
@@ -41,6 +48,13 @@ export const defaultAtlasSettings: AtlasSettings = {
   reducedMotion: false,
   focusMode: false,
   fontScale: "medium",
+  fontFamily: "Arial, Helvetica, sans-serif",
+  backgroundColor: "#070d19",
+  textColor: "#f8fafc",
+  accentColor: "#3b82f6",
+  backgroundImage: "",
+  backgroundOverlay: 35,
+  panelOpacity: 12,
   personality: "balanced",
   responseLength: "balanced",
   autonomy: "approval",
@@ -89,6 +103,13 @@ export function AtlasSettingsProvider({ children }: { children: React.ReactNode 
       : settings.theme;
 
     document.body.dataset.atlasTheme = resolvedTheme;
+    root.style.setProperty("--background", settings.backgroundColor);
+    root.style.setProperty("--foreground", settings.textColor);
+    root.style.setProperty("--atlas-accent", settings.accentColor);
+    root.style.setProperty("--atlas-font-family", settings.fontFamily);
+    root.style.setProperty("--atlas-panel-opacity", String(settings.panelOpacity / 100));
+    root.style.setProperty("--atlas-background-overlay", String(settings.backgroundOverlay / 100));
+    root.style.setProperty("--atlas-background-image", settings.backgroundImage ? `url("${settings.backgroundImage}")` : "none");
     document.body.dataset.atlasContrast = settings.contrast;
     document.body.dataset.atlasAccent = settings.accent;
     document.body.dataset.atlasGlass = settings.glass;
