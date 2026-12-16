@@ -56,7 +56,7 @@ async function writeIndex(items: DocumentMeta[]) {
 }
 
 function cleanName(value: string) {
-  return value.replace(/[\\/\\:*?"<>|\u0000-\u001f]/g, "_").slice(0, 150) || "document";
+  return value.split("/").join("_").split("\\").join("_").replace(/[\\:*?"<>|\u0000-\u001f]/g, "_").slice(0, 150) || "document";
 }
 
 async function extractText(buffer: Buffer, extension: string) {
