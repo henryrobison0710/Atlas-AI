@@ -65,6 +65,7 @@ export default function SettingsPage() {
   const [active, setActive] = useState<SectionId>("general");
   const [models, setModels] = useState<{ name: string }[]>([]);
   const [modelStatus, setModelStatus] = useState("");
+  const [ollamaVersion, setOllamaVersion] = useState<string | null>(null);
   const [modelBusy, setModelBusy] = useState(false);
   const [enabledFeatures, setEnabledFeatures] = useState<string[]>([]);
   const [featureLoaded, setFeatureLoaded] = useState(false);
@@ -98,12 +99,14 @@ export default function SettingsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not connect.");
       setModels(data.models || []);
+      setOllamaVersion(data.version || null);
       setModelStatus(data.models?.length ? `Connected. Found ${data.models.length} local model(s).` : "Connected, but no models are installed yet. Download one in Ollama first.");
       if (data.models?.length && !data.models.some((model: { name: string }) => model.name === settings.ollamaModel)) {
         updateSetting("ollamaModel", data.models[0].name);
       }
     } catch (error) {
       setModels([]);
+      setOllamaVersion(null);
       setModelStatus(error instanceof Error ? error.message : "Ollama is unavailable.");
     } finally {
       setModelBusy(false);
@@ -184,11 +187,11 @@ export default function SettingsPage() {
 
           {loaded && active === "models" && <>
             <Panel title="Local AI provider" description="Atlas can send prompts to an Ollama server running on your computer.">
-              <div className="rounded-xl border border-blue-400/20 bg-blue-500/[0.06] p-4 text-sm text-slate-300">Ollama integration is now wired into Atlas. Install and run Ollama locally, then download a model before chatting.</div>
+              <div className="rounded-xl border border-blue-400/20 bg-blue-500/[0.06] p-4 text-sm text-slate-300"><p className="font-semibold text-blue-200">Prepare your local AI</p><ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-400"><li>Install the Ollama app for Windows from <a href="https://ollama.com/download" target="_blank" rel="noreferrer" className="text-blue-300 underline">ollama.com/download</a>.</li><li>Open PowerShell and run <code className="rounded bg-black/30 px-1.5 py-0.5 text-blue-200">ollama pull llama3.2</code>.</li><li>Keep Ollama running, then test the connection below.</li></ol><p className="mt-3 text-xs text-slate-400">Full walkthrough: <a href="https://github.com/henryrobison0710/Atlas-AI/blob/main/docs/OLLAMA_SETUP.md" target="_blank" rel="noreferrer" className="text-blue-300 underline">Windows Ollama setup guide</a>.</p></div>
               <label className="mt-4 block"><span className="text-sm font-semibold">Ollama server address</span><input value={settings.ollamaBaseUrl} onChange={(e) => updateSetting("ollamaBaseUrl", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm" /></label>
               <label className="mt-4 block"><span className="text-sm font-semibold">Model name</span><input list="atlas-ollama-models" value={settings.ollamaModel} onChange={(e) => updateSetting("ollamaModel", e.target.value)} placeholder="e.g. llama3.2" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm" /><datalist id="atlas-ollama-models">{models.map((model) => <option key={model.name} value={model.name} />)}</datalist></label>
               <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={checkOllama} disabled={modelBusy} className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{modelBusy ? "Checking…" : "Test connection & find models"}</button><span className="text-xs text-slate-400">{modelStatus}</span></div>
-              {models.length > 0 && <p className="mt-3 text-xs text-emerald-300">Installed models: {models.map((model) => model.name).join(", ")}</p>}
+              {ollamaVersion && <p className="mt-3 text-xs text-slate-400">Ollama version: {ollamaVersion}</p>}{models.length > 0 && <p className="mt-3 text-xs text-emerald-300">Installed models: {models.map((model) => model.name).join(", ")}</p>}
             </Panel>
           </>}
 
