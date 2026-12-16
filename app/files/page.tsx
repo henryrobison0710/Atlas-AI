@@ -109,7 +109,7 @@ export default function FilesPage() {
         setSelectedId(data.document.id);
       }
       await loadDocuments();
-      setNotice(uploaded === 1 ? "Document saved to your local Atlas library." : `${uploaded} documents saved to your local Atlas library.`);
+      setNotice(uploaded === 1 ? "File saved to your local Atlas library." : `${uploaded} files saved to your local Atlas library.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
       await loadDocuments();
@@ -214,9 +214,9 @@ export default function FilesPage() {
               <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,.9)]" />
               Atlas knowledge base
             </div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Document Library</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">File Library</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-              A searchable home for your documents. Atlas reads, organizes, and remembers what matters across sessions.
+              A home for documents, images, audio, video, spreadsheets, presentations, archives, and more. Atlas extracts text when the format supports it.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -224,12 +224,12 @@ export default function FilesPage() {
               className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 disabled:opacity-60">
               {uploading ? "Importing…" : "＋ Add documents"}
             </button>
-            <input ref={inputRef} type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json" onChange={onInputChange} className="hidden" />
+            <input ref={inputRef} type="file" multiple accept="*/*" onChange={onInputChange} className="hidden" />
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard label="Documents stored" value={documents.length.toString()} detail="Saved on this device" icon="▤" />
+          <StatCard label="Files stored" value={documents.length.toString()} detail="Saved on this device" icon="▤" />
           <StatCard label="AI analyzed" value={analyzedCount.toString()} detail="Summaries and key points" icon="✧" />
           <StatCard label="Awaiting analysis" value={needsAnalysisCount.toString()} detail="Ready for Atlas to review" icon="◷" />
         </div>
@@ -246,7 +246,7 @@ export default function FilesPage() {
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-2xl text-blue-300">⇧</div>
             <div className="flex-1">
               <p className="font-semibold text-slate-100">{dragging ? "Drop files to add them to Atlas" : "Bring your knowledge into Atlas"}</p>
-              <p className="mt-1 text-xs leading-5 text-slate-400">Drag and drop or browse. PDF, DOCX, TXT, Markdown, CSV, and JSON · up to 15 MB per file.</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">Drag and drop or browse. Any file type · up to 100 MB per file. Text extraction and AI analysis depend on the format.</p>
             </div>
             <button onClick={() => inputRef.current?.click()} className="rounded-lg border border-white/10 bg-white/[.06] px-4 py-2 text-sm text-slate-200 hover:bg-white/10">Browse files</button>
           </div>
@@ -340,13 +340,16 @@ export default function FilesPage() {
                     </div>
                   </div>
                   <div className="mt-5 flex gap-1 border-b border-white/10">
-                    <button onClick={() => setActiveTab("overview")} className={`border-b-2 px-3 pb-2 text-sm ${activeTab === "overview" ? "border-blue-400 text-blue-200" : "border-transparent text-slate-500 hover:text-slate-300"}`}>Document insights</button>
+                    <button onClick={() => setActiveTab("overview")} className={`border-b-2 px-3 pb-2 text-sm ${activeTab === "overview" ? "border-blue-400 text-blue-200" : "border-transparent text-slate-500 hover:text-slate-300"}`}>File insights</button>
                     <button onClick={() => setActiveTab("ask")} className={`border-b-2 px-3 pb-2 text-sm ${activeTab === "ask" ? "border-blue-400 text-blue-200" : "border-transparent text-slate-500 hover:text-slate-300"}`}>Ask Atlas <span className="ml-1 rounded-full bg-white/[.07] px-1.5 py-0.5 text-[10px]">{conversation.length / 2}</span></button>
                   </div>
                 </div>
 
                 {activeTab === "overview" ? (
                   <div className="space-y-6 p-5 sm:p-6">
+                    {selected.mimeType.startsWith("video/") && <video controls preload="metadata" className="max-h-[420px] w-full rounded-xl bg-black" src={`/api/files/${selected.id}/download`} />}
+                    {selected.mimeType.startsWith("audio/") && <audio controls className="w-full" src={`/api/files/${selected.id}/download`} />}
+                    {selected.mimeType.startsWith("image/") && <img alt={selected.name} className="max-h-[420px] max-w-full rounded-xl object-contain" src={`/api/files/${selected.id}/download`} />}
                     <div>
                       <div className="mb-3 flex items-center justify-between gap-3">
                         <h3 className="text-sm font-semibold text-slate-100">Atlas summary</h3>
@@ -362,8 +365,8 @@ export default function FilesPage() {
                       <div className="flex items-start gap-3">
                         <div className="text-xl text-blue-300">✧</div>
                         <div className="flex-1">
-                          <p className="text-sm font-semibold text-blue-100">Let Atlas study this document</p>
-                          <p className="mt-1 text-xs leading-5 text-slate-400">Atlas extracts the text, creates a summary, identifies key points, and makes the document searchable for future questions.</p>
+                          <p className="text-sm font-semibold text-blue-100">Let Atlas study this file</p>
+                          <p className="mt-1 text-xs leading-5 text-slate-400">Atlas extracts text and creates a searchable summary when the file format supports it. Other file types are stored for preview or download.</p>
                           <button onClick={() => void reanalyze()} disabled={analyzing || !loaded} className="mt-3 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50">{analyzing ? "Analyzing with Ollama…" : selected.status === "analyzed" ? "Refresh analysis" : "Analyze with Atlas"}</button>
                         </div>
                       </div>
