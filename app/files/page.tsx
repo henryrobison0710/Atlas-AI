@@ -44,6 +44,9 @@ export default function FilesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [activeTab, setActiveTab] = useState<"overview" | "ask">("overview");
+  const [libraryQuestion, setLibraryQuestion] = useState("");
+  const [libraryConversation, setLibraryConversation] = useState<Message[]>([]);
+  const [libraryAsking, setLibraryAsking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const selected = documents.find((doc) => doc.id === selectedId) || null;
@@ -62,6 +65,10 @@ export default function FilesPage() {
   }
 
   useEffect(() => { loadDocuments(); }, []);
+
+  useEffect(() => {
+    fetch("/api/files/ask", { cache: "no-store" }).then((response) => response.json()).then((data) => setLibraryConversation(data.conversation || [])).catch(() => setLibraryConversation([]));
+  }, []);
 
   useEffect(() => {
     if (!selectedId) { setConversation([]); return; }
@@ -118,6 +125,28 @@ export default function FilesPage() {
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault(); setDragging(false);
     if (event.dataTransfer.files.length) void uploadFiles(event.dataTransfer.files);
+  }
+
+  async function askLibrary(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const prompt = libraryQuestion.trim();
+    if (!prompt) return;
+    setLibraryQuestion(""); setError(""); setLibraryAsking(true);
+    const optimistic: Message = { role: "user", content: prompt, createdAt: new Date().toISOString() };
+    setLibraryConversation((current) => [...current, optimistic]);
+    try {
+      const response = await fetch("/api/files/ask", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: prompt, baseUrl: settings.ollamaBaseUrl, model: settings.ollamaModel })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Atlas could not search your library.");
+      setLibraryConversation(data.conversation || []);
+    } catch (err) {
+      setLibraryConversation((current) => current.filter((message) => message !== optimistic));
+      setLibraryQuestion(prompt);
+      setError(err instanceof Error ? err.message : "Atlas could not search your library.");
+    } finally { setLibraryAsking(false); }
   }
 
   async function reanalyze() {
@@ -222,6 +251,30 @@ export default function FilesPage() {
             <button onClick={() => inputRef.current?.click()} className="rounded-lg border border-white/10 bg-white/[.06] px-4 py-2 text-sm text-slate-200 hover:bg-white/10">Browse files</button>
           </div>
         </div>
+
+        <section className="overflow-hidden rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/[.09] via-white/[.035] to-indigo-500/[.06] shadow-xl shadow-black/10 backdrop-blur-xl">
+          <div className="flex flex-col gap-4 p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-300/20 bg-blue-400/10 text-xl text-blue-200">✧</div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-white">Ask your entire library</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Ask questions across saved documents. Atlas retrieves relevant passages and identifies the source documents it used.</p>
+              </div>
+              <span className="hidden rounded-full border border-blue-300/15 bg-blue-400/[.08] px-2.5 py-1 text-[10px] text-blue-200 sm:inline-flex">Cross-document memory</span>
+            </div>
+            {libraryConversation.length > 0 && <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border border-white/[.07] bg-slate-950/25 p-3">
+              {libraryConversation.slice(-6).map((message, index) => <div key={index} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[92%] whitespace-pre-wrap rounded-xl px-3 py-2.5 text-xs leading-5 ${message.role === "user" ? "bg-blue-600/20 text-blue-50" : "bg-white/[.05] text-slate-300"}`}>{message.content}</div>
+              </div>)}
+              {libraryAsking && <p className="text-xs text-blue-300">Atlas is searching your saved documents…</p>}
+            </div>}
+            <form onSubmit={askLibrary} className="flex flex-col gap-2 sm:flex-row">
+              <input value={libraryQuestion} onChange={(event) => setLibraryQuestion(event.target.value)} placeholder="e.g. What deadlines are mentioned across my class documents?" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/45 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-blue-400/40" />
+              <button type="submit" disabled={libraryAsking || !libraryQuestion.trim() || documents.length === 0} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-40">{libraryAsking ? "Searching…" : "Ask Atlas ↗"}</button>
+            </form>
+            <p className="text-[10px] text-slate-500">Local keyword-based retrieval across your saved document text and summaries. Atlas cites document names in its answers.</p>
+          </div>
+        </section>
 
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(300px,.85fr)_minmax(0,1.5fr)]">
           <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[.035] shadow-2xl shadow-black/10 backdrop-blur-xl">
