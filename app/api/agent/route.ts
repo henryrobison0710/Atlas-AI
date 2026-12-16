@@ -57,12 +57,14 @@ export async function POST(request: NextRequest) {
     const personality = ["balanced", "friendly", "professional", "concise"].includes(body.personality) ? body.personality : "balanced";
     const responseLength = ["concise", "balanced", "detailed"].includes(body.responseLength) ? body.responseLength : "balanced";
     const autonomy = ["approval", "guided", "manual"].includes(body.autonomy) ? body.autonomy : "approval";
-    const history = Array.isArray(body.history)
-      ? body.history.filter((item: { role?: string; content?: string }) =>
-          ["user", "assistant"].includes(item.role || "") &&
-          typeof item.content === "string" &&
-          item.content.length <= 12000
-        ).slice(-8)
+    const history: Array<{ role: "user" | "assistant"; content: string }> = Array.isArray(body.history)
+      ? body.history.filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+          if (!item || typeof item !== "object") return false;
+          const candidate = item as { role?: unknown; content?: unknown };
+          return (candidate.role === "user" || candidate.role === "assistant") &&
+            typeof candidate.content === "string" &&
+            candidate.content.length <= 12000;
+        }).slice(-8)
       : [];
 
     const systemPrompt = [
@@ -81,7 +83,7 @@ export async function POST(request: NextRequest) {
         stream: false,
         messages: [
           { role: "system", content: systemPrompt },
-          ...history.map((item: { role: "user" | "assistant"; content: string }) => ({
+          ...history.map((item) => ({
             role: item.role,
             content: item.content,
           })),
