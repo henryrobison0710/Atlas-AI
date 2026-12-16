@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #070d19;
+  --foreground: #f8fafc;
+  --atlas-accent: #3b82f6;
+  --atlas-glass-opacity: 0.07;
+  --atlas-glass-blur: 18px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html, body { min-height: 100%; }
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
 }
+
+body[data-atlas-theme="light"] {
+  --background: #eef3fa;
+  --foreground: #172033;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body[data-atlas-theme="light"] .atlas-shell {
+  background: #eef3fa !important;
+  color: #172033 !important;
+}
+body[data-atlas-theme="light"] aside,
+body[data-atlas-theme="light"] header,
+body[data-atlas-theme="light"] main section,
+body[data-atlas-theme="light"] main > div > section {
+  border-color: rgba(71, 85, 105, 0.2);
+}
+body[data-atlas-theme="light"] .bg-slate-950,
+body[data-atlas-theme="light"] .bg-slate-900,
+body[data-atlas-theme="light"] .bg-\[\#0b1220\] {
+  background-color: rgba(255,255,255,.82) !important;
+}
+body[data-atlas-theme="light"] .text-white { color: #172033 !important; }
+body[data-atlas-theme="light"] .text-slate-400 { color: #526078 !important; }
+body[data-atlas-theme="light"] .text-slate-500 { color: #64748b !important; }
+body[data-atlas-theme="light"] .border-white\/10,
+body[data-atlas-theme="light"] .border-slate-800,
+body[data-atlas-theme="light"] .border-slate-700 { border-color: rgba(71,85,105,.2) !important; }
+body[data-atlas-theme="light"] input,
+body[data-atlas-theme="light"] textarea,
+body[data-atlas-theme="light"] select {
+  color: #172033;
+}
+
+body[data-atlas-accent="blue"] { --atlas-accent: #3b82f6; }
+body[data-atlas-accent="violet"] { --atlas-accent: #8b5cf6; }
+body[data-atlas-accent="cyan"] { --atlas-accent: #06b6d4; }
+body[data-atlas-accent="emerald"] { --atlas-accent: #10b981; }
+body[data-atlas-glass="subtle"] { --atlas-glass-opacity: .035; --atlas-glass-blur: 8px; }
+body[data-atlas-glass="balanced"] { --atlas-glass-opacity: .07; --atlas-glass-blur: 18px; }
+body[data-atlas-glass="strong"] { --atlas-glass-opacity: .12; --atlas-glass-blur: 28px; }
+
+body[data-atlas-font-scale="small"] { font-size: 14px; }
+body[data-atlas-font-scale="medium"] { font-size: 16px; }
+body[data-atlas-font-scale="large"] { font-size: 18px; }
+body[data-atlas-dyslexia="true"] { font-family: Arial, Verdana, sans-serif; letter-spacing: .025em; line-height: 1.65; }
+body[data-atlas-focus="true"] main { max-width: 1100px; margin-inline: auto; }
+body[data-atlas-reduced-motion="true"] *,
+body[data-atlas-reduced-motion="true"] *::before,
+body[data-atlas-reduced-motion="true"] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: .01ms !important;
+}
+
+:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 3px; }
