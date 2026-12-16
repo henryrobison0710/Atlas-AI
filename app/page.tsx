@@ -3,7 +3,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 type Stats = {
   tasks: number;
@@ -105,8 +104,6 @@ const features = [
 ];
 
 export default function Dashboard() {
-  const router = useRouter();
-
   const [stats, setStats] = useState<Stats>({
     tasks: 0,
     assignments: 0,
@@ -115,6 +112,9 @@ export default function Dashboard() {
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [command, setCommand] = useState("");
+  const [agentMessages, setAgentMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [agentBusy, setAgentBusy] = useState(false);
+  const [agentError, setAgentError] = useState("");
   const [customizing, setCustomizing] = useState(false);
 
   const [enabledWidgets, setEnabledWidgets] = useState<WidgetId[]>([
@@ -163,6 +163,13 @@ export default function Dashboard() {
 
       if (Array.isArray(savedCourses)) {
         setCourses(savedCourses);
+      }
+
+      const savedHistory = localStorage.getItem("atlasChatHistory");
+      const savedSettings = JSON.parse(localStorage.getItem("atlasSettings") || "{}");
+      if (savedSettings.saveHistory !== false && savedHistory) {
+        const history = JSON.parse(savedHistory);
+        if (Array.isArray(history)) setAgentMessages(history.slice(-12));
       }
 
       const savedWidgets = localStorage.getItem(
@@ -223,11 +230,54 @@ export default function Dashboard() {
     );
   };
 
-  const submitCommand = () => {
-    if (!command.trim()) return;
+  const submitCommand = async () => {
+    if (!command.trim() || agentBusy) return;
 
-    localStorage.setItem("atlasLastCommand", command.trim());
-    router.push("/website-analyzer");
+    const prompt = command.trim();
+    setCommand("");
+    setAgentError("");
+    setAgentBusy(true);
+    const userMessage = { role: "user" as const, content: prompt };
+    const nextMessages = [...agentMessages, userMessage].slice(-12);
+    setAgentMessages(nextMessages);
+    localStorage.setItem("atlasLastCommand", prompt);
+
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem("atlasSettings") || "{}");
+      const tasks = JSON.parse(localStorage.getItem("atlasTasks") || "[]");
+      const assignments = JSON.parse(localStorage.getItem("atlasAssignments") || "[]");
+      const workspaceContext = [
+        "Workspace snapshot:",
+        `Open tasks: ${Array.isArray(tasks) ? tasks.filter((item: { completed?: boolean }) => !item.completed).length : 0}`,
+        `Assignments tracked: ${Array.isArray(assignments) ? assignments.length : 0}`,
+        "Use this context only as background. Do not claim to have modified workspace data."
+      ].join("\\n");
+
+      const response = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          baseUrl: savedSettings.ollamaBaseUrl || "http://127.0.0.1:11434",
+          model: savedSettings.ollamaModel || "llama3.2",
+          prompt: `${prompt}\\n\\n${workspaceContext}`,
+          personality: savedSettings.personality || "balanced",
+          responseLength: savedSettings.responseLength || "balanced",
+          autonomy: savedSettings.autonomy || "approval"
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Atlas could not complete the request.");
+
+      const updatedMessages = [...nextMessages, { role: "assistant" as const, content: data.reply }].slice(-12);
+      setAgentMessages(updatedMessages);
+      if (savedSettings.saveHistory !== false) {
+        localStorage.setItem("atlasChatHistory", JSON.stringify(updatedMessages));
+      }
+    } catch (error) {
+      setAgentError(error instanceof Error ? error.message : "Atlas encountered an unexpected error.");
+    } finally {
+      setAgentBusy(false);
+    }
   };
 
   const totalItems =
@@ -449,17 +499,30 @@ export default function Dashboard() {
               className="mt-6 min-h-32 w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/10"
             />
 
+            {agentError && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{agentError}</p>}
+
+            {agentMessages.length > 0 && (
+              <div className="mt-6 max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-4">
+                {agentMessages.map((message, index) => (
+                  <div key={index} className={`rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap ${message.role === "user" ? "ml-8 bg-blue-500/15 text-blue-100" : "mr-4 border border-white/10 bg-white/[0.04] text-slate-200"}`}>
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{message.role === "user" ? "You" : "Atlas"}</p>
+                    {message.content}
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-slate-500">
-                Requests are saved locally for the Website Analyzer.
+                Powered by your selected local Ollama model. Configure it in Settings → AI Models.
               </p>
 
               <button
                 onClick={submitCommand}
-                disabled={!command.trim()}
+                disabled={!command.trim() || agentBusy}
                 className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Prepare request →
+                {agentBusy ? "Atlas is thinking…" : "Send to Atlas →"}
               </button>
             </div>
           </div>
