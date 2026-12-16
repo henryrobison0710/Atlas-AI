@@ -49,6 +49,6 @@ If Atlas is later deployed to a hosted platform, the local `.atlas-data` folder 
 ## Current limitations
 
 - Scanned PDF OCR is not implemented.
-- Semantic/vector search across document chunks is a future enhancement; the current library search matches filenames, summaries, tags, and extracted key points.
-- Cross-document answers are not yet implemented; Ask Atlas currently works within the selected document.
+- Library-wide Q&A is implemented with local keyword-based passage retrieval across saved documents. It can cite document names and remembers the library-wide conversation. This is not yet embedding/vector semantic search, so wording and keyword overlap affect retrieval quality.
+- Per-document Ask Atlas conversations are also saved separately.
 - Original files and extracted text survive app restarts as long as the local `.atlas-data` folder is kept.
