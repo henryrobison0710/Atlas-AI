@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ConnectionsManager from "./ConnectionsManager";
 import { atlasFeatures } from "../lib/feature-registry";
 import { useAtlasSettings, type AtlasSettings } from "../components/AtlasSettingsProvider";
 
@@ -214,11 +215,7 @@ export default function SettingsPage() {
             <Panel title="Security status"><p className="text-sm text-slate-400">Atlas does not yet have user authentication, encrypted cloud storage, or account-level permissions. Do not enter passwords, API keys, or other secrets into ordinary workspace fields.</p></Panel>
           </>}
 
-          {loaded && active === "integrations" && <>
-            <Panel title="Connected services" description="These are planned integration points. They are not connected until an authorization flow is implemented.">
-              {["Google Workspace","Microsoft 365","Canvas LMS","Discord","Spotify","Apple"].map((name) => <div key={name} className="flex items-center justify-between gap-4 border-b border-white/10 py-4 last:border-0"><div><p className="text-sm font-semibold">{name}</p><p className="mt-1 text-xs text-slate-400">Account authorization not configured</p></div><span className="rounded-full border border-amber-400/20 bg-amber-400/5 px-3 py-1.5 text-xs text-amber-300">Not connected</span></div>)}
-            </Panel>
-          </>}
+          {loaded && active === "integrations" && <ConnectionsManager />}
 
           {loaded && active === "notifications" && <>
             <Panel title="Notification preferences" description="Choose which types of Atlas reminders you want enabled. Actual delivery channels will be connected later.">
