@@ -178,3 +178,7 @@ body {
 body[data-atlas-theme="light"] {
   background-image: linear-gradient(rgba(255,255,255,var(--atlas-background-overlay)), rgba(255,255,255,var(--atlas-background-overlay))), var(--atlas-background-image);
 }
+
+.atlas-shell [class*="bg-white/"] {
+  background-color: color-mix(in srgb, var(--foreground) var(--atlas-panel-opacity), transparent) !important;
+}
