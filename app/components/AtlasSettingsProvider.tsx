@@ -104,10 +104,13 @@ export function AtlasSettingsProvider({ children }: { children: React.ReactNode 
 
     document.body.dataset.atlasTheme = resolvedTheme;
     root.style.setProperty("--background", settings.backgroundColor);
+    document.body.style.setProperty("--background", settings.backgroundColor);
+    document.body.style.setProperty("--foreground", settings.textColor);
     root.style.setProperty("--foreground", settings.textColor);
     root.style.setProperty("--atlas-accent", settings.accentColor);
+    document.body.style.setProperty("--atlas-accent", settings.accentColor);
     root.style.setProperty("--atlas-font-family", settings.fontFamily);
-    root.style.setProperty("--atlas-panel-opacity", String(settings.panelOpacity / 100));
+    root.style.setProperty("--atlas-panel-opacity", `${settings.panelOpacity}%`);
     root.style.setProperty("--atlas-background-overlay", String(settings.backgroundOverlay / 100));
     root.style.setProperty("--atlas-background-image", settings.backgroundImage ? `url("${settings.backgroundImage}")` : "none");
     document.body.dataset.atlasContrast = settings.contrast;
