@@ -32,3 +32,9 @@ See [docs/OLLAMA_SETUP.md](docs/OLLAMA_SETUP.md) for the Windows setup and troub
 - External account connections, cloud sync, live web research, background automations, and external actions: future work; not yet connected.
 
 Atlas does not claim to have access to external services until their individual integrations and authorization flows are implemented.
+
+## Persistent document library
+
+The Files workspace supports PDF, DOCX, TXT, Markdown, CSV, and JSON uploads. Atlas extracts text, can analyze documents with the selected local Ollama model, stores summaries and key points, and saves per-document Q&A history. Original files and extracted records persist across local app restarts in the ignored `.atlas-data/` folder.
+
+After pulling these changes, run `npm install` to install the PDF and DOCX extraction libraries. See [docs/FILE_LIBRARY.md](docs/FILE_LIBRARY.md) for storage, setup, supported formats, and privacy limitations. The current implementation is local-first and is not yet a secure multi-user cloud document service.
