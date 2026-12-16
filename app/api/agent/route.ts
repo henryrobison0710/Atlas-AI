@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export const runtime = "nodejs";
 
 function getLocalOllamaUrl(value: unknown) {
   const raw = typeof value === "string" && value.trim()
