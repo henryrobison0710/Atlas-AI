@@ -301,11 +301,11 @@ export default function Dashboard() {
           </p>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Your Command Center.
+            I'm Atlas. What are we working on?
           </h1>
 
           <p className="mt-2 text-sm text-slate-400">
-            One connected workspace for your ideas, projects and productivity.
+            Your AI agent for planning, research, academics, and getting things done.
           </p>
         </div>
 
@@ -325,6 +325,74 @@ export default function Dashboard() {
           </button>
         </div>
       </header>
+
+      {/* AI COMMAND CENTER */}
+      {enabledWidgets.includes("ai") && (
+        <section className="relative overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-blue-950/80 via-[#101b35]/90 to-[#111827]/90 p-6 shadow-2xl shadow-blue-950/20 backdrop-blur-2xl md:p-9">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+
+          <div className="relative max-w-3xl">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-300/20 bg-blue-400/10 text-xl">
+                ✦
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold tracking-widest text-blue-300">
+                  ATLAS AI
+                </p>
+                <p className="text-xs text-slate-400">
+                  Your intelligent workspace
+                </p>
+              </div>
+            </div>
+
+            <h2 className="text-2xl font-bold md:text-3xl">
+              Let's make progress.
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              Research ideas, organize projects, analyze websites
+              and prepare your next task.
+            </p>
+
+            <textarea
+              value={command}
+              onChange={(e) => setCommand(e.target.value)}
+              placeholder="Ask Atlas to research something, organize a project, or analyze a website..."
+              className="mt-6 min-h-32 w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/10"
+            />
+
+            {agentError && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{agentError}</p>}
+
+            {agentMessages.length > 0 && (
+              <div className="mt-6 max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-4">
+                {agentMessages.map((message, index) => (
+                  <div key={index} className={`rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap ${message.role === "user" ? "ml-8 bg-blue-500/15 text-blue-100" : "mr-4 border border-white/10 bg-white/[0.04] text-slate-200"}`}>
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{message.role === "user" ? "You" : "Atlas"}</p>
+                    {message.content}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
+                Powered by your selected local Ollama model. Configure it in Settings → AI Models.
+              </p>
+
+              <button
+                onClick={submitCommand}
+                disabled={!command.trim() || agentBusy}
+                className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {agentBusy ? "Atlas is thinking…" : "Send to Atlas →"}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
 
       {/* ACADEMIC OVERVIEW / GPA */}
       <section className="relative overflow-hidden rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-cyan-950/60 via-[#101b35]/90 to-[#111827]/90 p-6 shadow-xl shadow-cyan-950/10 backdrop-blur-2xl md:p-8">
@@ -466,73 +534,6 @@ export default function Dashboard() {
           >
             Restore default dashboard
           </button>
-        </section>
-      )}
-
-      {/* AI COMMAND CENTER */}
-      {enabledWidgets.includes("ai") && (
-        <section className="relative overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-blue-950/80 via-[#101b35]/90 to-[#111827]/90 p-6 shadow-2xl shadow-blue-950/20 backdrop-blur-2xl md:p-9">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-
-          <div className="relative max-w-3xl">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-300/20 bg-blue-400/10 text-xl">
-                ✦
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold tracking-widest text-blue-300">
-                  ATLAS AI
-                </p>
-                <p className="text-xs text-slate-400">
-                  Your intelligent workspace
-                </p>
-              </div>
-            </div>
-
-            <h2 className="text-2xl font-bold md:text-3xl">
-              What should we work on today?
-            </h2>
-
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              Research ideas, organize projects, analyze websites
-              and prepare your next task.
-            </p>
-
-            <textarea
-              value={command}
-              onChange={(e) => setCommand(e.target.value)}
-              placeholder="Ask Atlas to research something, organize a project, or analyze a website..."
-              className="mt-6 min-h-32 w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/10"
-            />
-
-            {agentError && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{agentError}</p>}
-
-            {agentMessages.length > 0 && (
-              <div className="mt-6 max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-4">
-                {agentMessages.map((message, index) => (
-                  <div key={index} className={`rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap ${message.role === "user" ? "ml-8 bg-blue-500/15 text-blue-100" : "mr-4 border border-white/10 bg-white/[0.04] text-slate-200"}`}>
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{message.role === "user" ? "You" : "Atlas"}</p>
-                    {message.content}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-500">
-                Powered by your selected local Ollama model. Configure it in Settings → AI Models.
-              </p>
-
-              <button
-                onClick={submitCommand}
-                disabled={!command.trim() || agentBusy}
-                className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {agentBusy ? "Atlas is thinking…" : "Send to Atlas →"}
-              </button>
-            </div>
-          </div>
         </section>
       )}
 
