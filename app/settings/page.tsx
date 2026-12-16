@@ -34,16 +34,25 @@ function ToggleRow({ title, description, checked, onChange }: {
   );
 }
 
-function SelectRow<K extends keyof AtlasSettings>({ title, description, value, options, onChange }: {
-  title: string; description: string; value: AtlasSettings[K]; options: { value: string; label: string }[];
-  onChange: (value: AtlasSettings[K]) => void;
+function SelectRow({ title, description, value, options, onChange }: {
+  title: string;
+  description: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
 }) {
   return (
     <label className="block border-b border-white/10 py-4 last:border-0">
       <span className="block text-sm font-semibold">{title}</span>
       <span className="mt-1 block text-xs text-slate-400">{description}</span>
-      <select value={String(value)} onChange={(event) => onChange(event.target.value as AtlasSettings[K])} className="mt-3 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-blue-400/50">
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-3 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-blue-400/50"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
       </select>
     </label>
   );
@@ -152,16 +161,16 @@ export default function SettingsPage() {
           {loaded && active === "general" && <>
             <Panel title="Your profile" description="Personalize the Atlas workspace on this device.">
               <label className="block py-3"><span className="text-sm font-semibold">Display name</span><input value={settings.displayName} onChange={(e) => updateSetting("displayName", e.target.value)} placeholder="What should Atlas call you?" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400/50" /></label>
-              <SelectRow title="Language" description="Interface language preference." value={settings.language} options={[{value:"en",label:"English"},{value:"es",label:"Español"},{value:"fr",label:"Français"}]} onChange={(value) => updateSetting("language", value)} />
+              <SelectRow title="Language" description="Interface language preference." value={settings.language} options={[{value:"en",label:"English"},{value:"es",label:"Español"},{value:"fr",label:"Français"}]} onChange={(value) => updateSetting("language", value as AtlasSettings["language"])} />
             </Panel>
             <Panel title="Workspace defaults"><p className="text-sm text-slate-400">Atlas currently stores preferences in this browser on this device. Account sign-in and cross-device profile sync will be added with the authentication layer.</p></Panel>
           </>}
 
           {loaded && active === "appearance" && <>
             <Panel title="Interface theme" description="Theme changes are applied across the Atlas application.">
-              <SelectRow title="Color theme" description="Choose dark, light, or follow your operating system." value={settings.theme} options={[{value:"dark",label:"Dark"},{value:"light",label:"Light"},{value:"system",label:"System default"}]} onChange={(value) => updateSetting("theme", value)} />
-              <SelectRow title="Text contrast" description="Automatically pair light backgrounds with dark text and dark backgrounds with light text, or choose a fixed text color." value={settings.contrast} options={[{value:"auto",label:"Automatic — follow theme"},{value:"light-text",label:"Always light text"},{value:"dark-text",label:"Always dark text"}]} onChange={(value) => updateSetting("contrast", value)} />
-              <SelectRow title="Accent preset" description="Choose a starting accent palette." value={settings.accent} options={[{value:"blue",label:"Atlas blue"},{value:"violet",label:"Violet"},{value:"cyan",label:"Cyan"},{value:"emerald",label:"Emerald"}]} onChange={(value) => updateSetting("accent", value)} />
+              <SelectRow title="Color theme" description="Choose dark, light, or follow your operating system." value={settings.theme} options={[{value:"dark",label:"Dark"},{value:"light",label:"Light"},{value:"system",label:"System default"}]} onChange={(value) => updateSetting("theme", value as AtlasSettings["theme"])} />
+              <SelectRow title="Text contrast" description="Automatically pair light backgrounds with dark text and dark backgrounds with light text, or choose a fixed text color." value={settings.contrast} options={[{value:"auto",label:"Automatic — follow theme"},{value:"light-text",label:"Always light text"},{value:"dark-text",label:"Always dark text"}]} onChange={(value) => updateSetting("contrast", value as AtlasSettings["contrast"])} />
+              <SelectRow title="Accent preset" description="Choose a starting accent palette." value={settings.accent} options={[{value:"blue",label:"Atlas blue"},{value:"violet",label:"Violet"},{value:"cyan",label:"Cyan"},{value:"emerald",label:"Emerald"}]} onChange={(value) => updateSetting("accent", value as AtlasSettings["accent"])} />
               <div className="grid gap-4 py-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold">Background color</span><input type="color" value={settings.backgroundColor} onChange={(e) => updateSetting("backgroundColor", e.target.value)} className="mt-2 h-12 w-full cursor-pointer rounded-xl border border-white/10 bg-transparent p-1" /></label>
                 <label className="block"><span className="text-sm font-semibold">Main text color</span><input type="color" value={settings.textColor} onChange={(e) => updateSetting("textColor", e.target.value)} className="mt-2 h-12 w-full cursor-pointer rounded-xl border border-white/10 bg-transparent p-1" /></label>
@@ -170,15 +179,15 @@ export default function SettingsPage() {
               <label className="block border-b border-white/10 py-4"><span className="text-sm font-semibold">Background image</span><span className="mt-1 block text-xs text-slate-400">Choose an image from your computer. Small images are saved in this browser with your settings.</span><input type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 1500000) { window.alert("Please choose an image under 1.5 MB so it can be saved reliably in browser settings."); e.target.value = ""; return; } const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === "string") updateSetting("backgroundImage", reader.result); }; reader.readAsDataURL(file); }} className="mt-3 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white" />{settings.backgroundImage && <button type="button" onClick={() => updateSetting("backgroundImage", "")} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs">Remove background image</button>}</label>
               <label className="block border-b border-white/10 py-4"><span className="text-sm font-semibold">Background image overlay: {settings.backgroundOverlay}%</span><input type="range" min="0" max="90" value={settings.backgroundOverlay} onChange={(e) => updateSetting("backgroundOverlay", Number(e.target.value))} className="mt-3 w-full" /></label>
               <label className="block border-b border-white/10 py-4"><span className="text-sm font-semibold">Panel transparency: {settings.panelOpacity}%</span><input type="range" min="0" max="80" value={settings.panelOpacity} onChange={(e) => updateSetting("panelOpacity", Number(e.target.value))} className="mt-3 w-full" /></label>
-              <SelectRow title="Glass intensity" description="Adjust the visual weight of translucent panels." value={settings.glass} options={[{value:"subtle",label:"Subtle"},{value:"balanced",label:"Balanced"},{value:"strong",label:"Strong"}]} onChange={(value) => updateSetting("glass", value)} />
+              <SelectRow title="Glass intensity" description="Adjust the visual weight of translucent panels." value={settings.glass} options={[{value:"subtle",label:"Subtle"},{value:"balanced",label:"Balanced"},{value:"strong",label:"Strong"}]} onChange={(value) => updateSetting("glass", value as AtlasSettings["glass"])} />
               <ToggleRow title="Interface animations" description="Enable smooth transitions and interface motion." checked={settings.animations} onChange={(value) => updateSetting("animations", value)} />
             </Panel>
           </>}
 
           {loaded && active === "accessibility" && <>
             <Panel title="Reading and layout" description="Tune the interface to reduce friction and visual overload.">
-              <SelectRow title="Text size" description="Scale the overall interface typography." value={settings.fontScale} options={[{value:"small",label:"Small"},{value:"medium",label:"Medium"},{value:"large",label:"Large"}]} onChange={(value) => updateSetting("fontScale", value)} />
-              <SelectRow title="Font family" description="Choose a readable typeface across Atlas." value={settings.fontFamily} options={[{value:"Arial, Helvetica, sans-serif",label:"Arial"},{value:"Verdana, Geneva, sans-serif",label:"Verdana"},{value:"Tahoma, Geneva, sans-serif",label:"Tahoma"},{value:"Georgia, serif",label:"Georgia"},{value:"'Trebuchet MS', sans-serif",label:"Trebuchet"},{value:"'Courier New', monospace",label:"Monospace"}]} onChange={(value) => updateSetting("fontFamily", value)} />
+              <SelectRow title="Text size" description="Scale the overall interface typography." value={settings.fontScale} options={[{value:"small",label:"Small"},{value:"medium",label:"Medium"},{value:"large",label:"Large"}]} onChange={(value) => updateSetting("fontScale", value as AtlasSettings["fontScale"])} />
+              <SelectRow title="Font family" description="Choose a readable typeface across Atlas." value={settings.fontFamily} options={[{value:"Arial, Helvetica, sans-serif",label:"Arial"},{value:"Verdana, Geneva, sans-serif",label:"Verdana"},{value:"Tahoma, Geneva, sans-serif",label:"Tahoma"},{value:"Georgia, serif",label:"Georgia"},{value:"'Trebuchet MS', sans-serif",label:"Trebuchet"},{value:"'Courier New', monospace",label:"Monospace"}]} onChange={(value) => updateSetting("fontFamily", value as AtlasSettings["fontFamily"])} />
               <ToggleRow title="Dyslexia-friendly spacing mode" description="Use a clear system font with increased letter spacing and line height for easier reading." checked={settings.dyslexiaFont} onChange={(value) => updateSetting("dyslexiaFont", value)} />
               <ToggleRow title="Reduce motion" description="Minimize animations and transitions throughout Atlas." checked={settings.reducedMotion} onChange={(value) => updateSetting("reducedMotion", value)} />
               <ToggleRow title="Focus mode" description="Reduce the workspace width and visual distractions." checked={settings.focusMode} onChange={(value) => updateSetting("focusMode", value)} />
@@ -187,11 +196,11 @@ export default function SettingsPage() {
 
           {loaded && active === "behavior" && <>
             <Panel title="Atlas personality" description="Set the way Atlas communicates with you.">
-              <SelectRow title="Personality" description="The assistant's conversational style." value={settings.personality} options={[{value:"balanced",label:"Balanced"},{value:"friendly",label:"Friendly and encouraging"},{value:"professional",label:"Professional"},{value:"concise",label:"Direct and concise"}]} onChange={(value) => updateSetting("personality", value)} />
-              <SelectRow title="Response detail" description="How much explanation Atlas should normally provide." value={settings.responseLength} options={[{value:"concise",label:"Concise"},{value:"balanced",label:"Balanced"},{value:"detailed",label:"Detailed"}]} onChange={(value) => updateSetting("responseLength", value)} />
+              <SelectRow title="Personality" description="The assistant's conversational style." value={settings.personality} options={[{value:"balanced",label:"Balanced"},{value:"friendly",label:"Friendly and encouraging"},{value:"professional",label:"Professional"},{value:"concise",label:"Direct and concise"}]} onChange={(value) => updateSetting("personality", value as AtlasSettings["personality"])} />
+              <SelectRow title="Response detail" description="How much explanation Atlas should normally provide." value={settings.responseLength} options={[{value:"concise",label:"Concise"},{value:"balanced",label:"Balanced"},{value:"detailed",label:"Detailed"}]} onChange={(value) => updateSetting("responseLength", value as AtlasSettings["responseLength"])} />
             </Panel>
             <Panel title="Autonomy and memory">
-              <SelectRow title="Action permission level" description="This preference will govern future tools. External actions are not enabled yet." value={settings.autonomy} options={[{value:"approval",label:"Ask before every external action"},{value:"guided",label:"Guided — ask for important actions"},{value:"manual",label:"Manual — never act without my request"}]} onChange={(value) => updateSetting("autonomy", value)} />
+              <SelectRow title="Action permission level" description="This preference will govern future tools. External actions are not enabled yet." value={settings.autonomy} options={[{value:"approval",label:"Ask before every external action"},{value:"guided",label:"Guided — ask for important actions"},{value:"manual",label:"Manual — never act without my request"}]} onChange={(value) => updateSetting("autonomy", value as AtlasSettings["autonomy"])} />
               <ToggleRow title="Personalization memory" description="Allow Atlas to use saved preferences and conversation context when available. This does not connect external accounts." checked={settings.memoryEnabled} onChange={(value) => updateSetting("memoryEnabled", value)} />
             </Panel>
           </>}
