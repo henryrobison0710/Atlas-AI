@@ -5,7 +5,6 @@ import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import pdfParse from "pdf-parse";
 import mammoth from "mammoth";
 
-export const runtime = "nodejs";
 type DocumentMeta = {
   id: string; name: string; originalName: string; extension: string; mimeType: string;
   size: number; uploadedAt: string; status: "analyzed" | "saved_unanalyzed";
