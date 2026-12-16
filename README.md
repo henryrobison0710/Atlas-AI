@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atlas AI
 
-## Getting Started
+Atlas is a personal AI workspace built with Next.js, React, and TypeScript. Its long-term direction is an AI agent at the center of the experience, with academic, productivity, research, and personal tools around it.
 
-First, run the development server:
+## Run Atlas locally
 
-```bash
+Requirements: Node.js and npm.
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local AI with Ollama
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Atlas includes a local Ollama chat route and model discovery in **Settings → AI Models**.
 
-## Learn More
+1. Install Ollama from [ollama.com/download](https://ollama.com/download).
+2. In PowerShell, run `ollama pull llama3.2`.
+3. Start Atlas with `npm run dev`.
+4. Open [Settings → AI Models](http://localhost:3000/settings), then select **Test connection & find models**.
+5. Open the dashboard and send a message to Atlas.
 
-To learn more about Next.js, take a look at the following resources:
+See [docs/OLLAMA_SETUP.md](docs/OLLAMA_SETUP.md) for the Windows setup and troubleshooting walkthrough.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Current status
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Local Ollama chat and installed-model discovery: implemented.
+- Workspace settings, appearance, accessibility, and assistant behavior preferences: implemented as local browser preferences.
+- External account connections, cloud sync, live web research, background automations, and external actions: future work; not yet connected.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Atlas does not claim to have access to external services until their individual integrations and authorization flows are implemented.
