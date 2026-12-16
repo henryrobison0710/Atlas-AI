@@ -246,11 +246,17 @@ export default function Dashboard() {
       const savedSettings = JSON.parse(localStorage.getItem("atlasSettings") || "{}");
       const tasks = JSON.parse(localStorage.getItem("atlasTasks") || "[]");
       const assignments = JSON.parse(localStorage.getItem("atlasAssignments") || "[]");
+      const taskSummary = Array.isArray(tasks) ? tasks.slice(0, 8).map((item: { name?: string; dueDate?: string; priority?: string }) => ({
+        task: item.name || "Untitled task", due: item.dueDate || "No due date", priority: item.priority || "Normal"
+      })) : [];
+      const assignmentSummary = Array.isArray(assignments) ? assignments.slice(0, 8).map((item: { title?: string; course?: string; dueDate?: string; status?: string }) => ({
+        assignment: item.title || "Untitled assignment", course: item.course || "No course", due: item.dueDate || "No due date", status: item.status || "Unknown"
+      })) : [];
       const workspaceContext = [
-        "Workspace snapshot:",
-        `Open tasks: ${Array.isArray(tasks) ? tasks.filter((item: { completed?: boolean }) => !item.completed).length : 0}`,
-        `Assignments tracked: ${Array.isArray(assignments) ? assignments.length : 0}`,
-        "Use this context only as background. Do not claim to have modified workspace data."
+        "Current Atlas workspace data (read-only context):",
+        `Tasks: ${JSON.stringify(taskSummary)}`,
+        `Assignments: ${JSON.stringify(assignmentSummary)}`,
+        "Use this context to answer questions and suggest plans. Do not claim to have changed or completed any workspace item."
       ].join("\\n");
 
       const response = await fetch("/api/agent", {
@@ -262,7 +268,8 @@ export default function Dashboard() {
           prompt: `${prompt}\\n\\n${workspaceContext}`,
           personality: savedSettings.personality || "balanced",
           responseLength: savedSettings.responseLength || "balanced",
-          autonomy: savedSettings.autonomy || "approval"
+          autonomy: savedSettings.autonomy || "approval",
+          history: savedSettings.memoryEnabled !== false ? agentMessages.slice(-8) : []
         })
       });
       const data = await response.json();
