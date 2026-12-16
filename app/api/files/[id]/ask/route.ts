@@ -56,10 +56,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       return NextResponse.json({ error: "Choose an installed model in Settings → AI Models first." }, { status: 400 });
     }
 
-    if (!record.extractedText?.trim()) {\n      return NextResponse.json({ error: "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents." }, { status: 422 });\n    }\n\n    if (!record.extractedText?.trim()) {
-      return NextResponse.json({
-        error: "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents."
-      }, { status: 422 });
+    if (!record.extractedText?.trim()) {
+      return NextResponse.json(
+        {
+          error:
+            "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents.",
+        },
+        { status: 422 }
+      );
     }
 
     if (body.action === "reanalyze") {
