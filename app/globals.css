@@ -134,3 +134,47 @@ body[data-atlas-accent="cyan"] [class*="bg-blue-600"],
 body[data-atlas-accent="emerald"] [class*="bg-blue-600"] { background-color: var(--atlas-accent) !important; }
 body[data-atlas-glass] .backdrop-blur-xl,
 body[data-atlas-glass] .backdrop-blur-2xl { backdrop-filter: blur(var(--atlas-glass-blur)); }
+
+
+/* User-controlled appearance preferences */
+:root {
+  --atlas-font-family: Arial, Helvetica, sans-serif;
+  --atlas-panel-opacity: .12;
+  --atlas-background-overlay: .35;
+  --atlas-background-image: none;
+}
+body {
+  font-family: var(--atlas-font-family) !important;
+  background-color: var(--background);
+  background-image: linear-gradient(rgba(0,0,0,var(--atlas-background-overlay)), rgba(0,0,0,var(--atlas-background-overlay))), var(--atlas-background-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+.atlas-shell {
+  background: transparent !important;
+  color: var(--foreground);
+}
+.atlas-shell .text-white,
+.atlas-shell .text-slate-100,
+.atlas-shell .text-slate-200 { color: var(--foreground) !important; }
+.atlas-shell .text-slate-300,
+.atlas-shell .text-slate-400 { color: color-mix(in srgb, var(--foreground) 76%, transparent) !important; }
+.atlas-shell .text-slate-500 { color: color-mix(in srgb, var(--foreground) 60%, transparent) !important; }
+.atlas-shell input,
+.atlas-shell textarea,
+.atlas-shell select {
+  color: var(--foreground);
+}
+.atlas-shell input::placeholder,
+.atlas-shell textarea::placeholder {
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.atlas-shell main section,
+.atlas-shell aside,
+.atlas-shell nav {
+  backdrop-filter: blur(var(--atlas-glass-blur, 18px));
+}
+body[data-atlas-theme="light"] {
+  background-image: linear-gradient(rgba(255,255,255,var(--atlas-background-overlay)), rgba(255,255,255,var(--atlas-background-overlay))), var(--atlas-background-image);
+}
