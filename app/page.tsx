@@ -257,7 +257,7 @@ export default function Dashboard() {
         `Tasks: ${JSON.stringify(taskSummary)}`,
         `Assignments: ${JSON.stringify(assignmentSummary)}`,
         "Use this context to answer questions and suggest plans. Do not claim to have changed or completed any workspace item."
-      ].join("\\n");
+      ].join("\n");
 
       const response = await fetch("/api/agent", {
         method: "POST",
@@ -265,7 +265,7 @@ export default function Dashboard() {
         body: JSON.stringify({
           baseUrl: savedSettings.ollamaBaseUrl || "http://127.0.0.1:11434",
           model: savedSettings.ollamaModel || "llama3.2",
-          prompt: `${prompt}\\n\\n${workspaceContext}`,
+          prompt: `${prompt}\n\n${workspaceContext}`,
           personality: savedSettings.personality || "balanced",
           responseLength: savedSettings.responseLength || "balanced",
           autonomy: savedSettings.autonomy || "approval",
