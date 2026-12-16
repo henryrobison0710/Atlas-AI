@@ -35,6 +35,14 @@ async function callModel(baseUrl: string, model: string, messages: Array<{ role:
   return answer.trim();
 }
 
+export async function GET(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return NextResponse.json({ error: "Invalid document ID." }, { status: 400 });
+  const record = await getRecord(id);
+  if (!record) return NextResponse.json({ error: "Document not found." }, { status: 404 });
+  return NextResponse.json({ conversation: record.conversation || [] });
+}
+
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
