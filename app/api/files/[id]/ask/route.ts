@@ -56,7 +56,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       return NextResponse.json({ error: "Choose an installed model in Settings → AI Models first." }, { status: 400 });
     }
 
-    if (!record.extractedText?.trim()) {\n      return NextResponse.json({ error: "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents." }, { status: 422 });\n    }\n\n    if (body.action === "reanalyze") {
+    if (!record.extractedText?.trim()) {\n      return NextResponse.json({ error: "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents." }, { status: 422 });\n    }\n\n    if (!record.extractedText?.trim()) {
+      return NextResponse.json({
+        error: "This file is stored in Atlas, but it has no extracted text yet. OCR, transcription, or format-specific parsing is needed before Atlas can answer questions about its contents."
+      }, { status: 422 });
+    }
+
+    if (body.action === "reanalyze") {
       const raw = await callModel(baseUrl, model, [
         { role: "system", content: "Analyze the supplied document and return valid JSON with keys summary (2-4 sentences), keyPoints (3-8 strings), and tags (3-8 strings). Be accurate. Never invent facts." },
         { role: "user", content: `Re-analyze this saved document:\n\n${record.extractedText.slice(0, 120000)}` }
