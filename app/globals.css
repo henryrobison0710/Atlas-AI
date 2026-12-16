@@ -80,3 +80,13 @@ body[data-atlas-reduced-motion="true"] *::after {
 }
 
 :focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 3px; }
+
+
+body[data-atlas-accent="violet"] [class*="text-blue-"] { color: var(--atlas-accent) !important; }
+body[data-atlas-accent="cyan"] [class*="text-blue-"] { color: var(--atlas-accent) !important; }
+body[data-atlas-accent="emerald"] [class*="text-blue-"] { color: var(--atlas-accent) !important; }
+body[data-atlas-accent="violet"] [class*="bg-blue-600"] { background-color: var(--atlas-accent) !important; }
+body[data-atlas-accent="cyan"] [class*="bg-blue-600"] { background-color: var(--atlas-accent) !important; }
+body[data-atlas-accent="emerald"] [class*="bg-blue-600"] { background-color: var(--atlas-accent) !important; }
+body[data-atlas-glass] .backdrop-blur-xl,
+body[data-atlas-glass] .backdrop-blur-2xl { backdrop-filter: blur(var(--atlas-glass-blur)); }
