@@ -73,7 +73,8 @@ export default function SettingsPage() {
     const loadFeatures = () => {
       try {
         const saved = localStorage.getItem("atlasEnabledFeatures");
-        setEnabledFeatures(saved ? JSON.parse(saved) : atlasFeatures.filter((item) => item.defaultEnabled).map((item) => item.id));
+        const parsed = saved ? JSON.parse(saved) : atlasFeatures.filter((item) => item.defaultEnabled).map((item) => item.id);
+        setEnabledFeatures(Array.isArray(parsed) ? parsed : atlasFeatures.filter((item) => item.defaultEnabled).map((item) => item.id));
       } catch {
         setEnabledFeatures(atlasFeatures.filter((item) => item.defaultEnabled).map((item) => item.id));
       }
@@ -164,7 +165,7 @@ export default function SettingsPage() {
           {loaded && active === "accessibility" && <>
             <Panel title="Reading and layout" description="Tune the interface to reduce friction and visual overload.">
               <SelectRow title="Text size" description="Scale the overall interface typography." value={settings.fontScale} options={[{value:"small",label:"Small"},{value:"medium",label:"Medium"},{value:"large",label:"Large"}]} onChange={(value) => updateSetting("fontScale", value)} />
-              <ToggleRow title="Dyslexia-friendly reading mode" description="Use a more readable system font, increased spacing and line height." checked={settings.dyslexiaFont} onChange={(value) => updateSetting("dyslexiaFont", value)} />
+              <ToggleRow title="Dyslexia-friendly spacing mode" description="Use a clear system font with increased letter spacing and line height for easier reading." checked={settings.dyslexiaFont} onChange={(value) => updateSetting("dyslexiaFont", value)} />
               <ToggleRow title="Reduce motion" description="Minimize animations and transitions throughout Atlas." checked={settings.reducedMotion} onChange={(value) => updateSetting("reducedMotion", value)} />
               <ToggleRow title="Focus mode" description="Reduce the workspace width and visual distractions." checked={settings.focusMode} onChange={(value) => updateSetting("focusMode", value)} />
             </Panel>
